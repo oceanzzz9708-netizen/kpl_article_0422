@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPL 星途物语 - 你的追竞小甜文</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff6b35;
+            --dark: #0a0e17;
+            --darker: #060911;
+            --card: rgba(15, 23, 42, 0.85);
+            --border: rgba(0, 212, 255, 0.2);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --gold: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景 */
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 107, 53, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 212, 255, 0.03) 0%, transparent 70%);
+        }
+
+        .grid-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+            opacity: 0.4;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+            50% { transform: translateY(-30px) scale(1.5); opacity: 0.8; }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 页面切换动画 */
+        .page {
+            display: none;
+            width: 100%;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 首页样式 */
+        .home-page {
+            text-align: center;
+        }
+
+        .logo-area {
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), #00ff88, var(--primary));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+        }
+
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .feature-text {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--dark);
+            background: linear-gradient(135deg, var(--primary), #00ff88);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        /* 答题页面 */
+        .quiz-page {
+            width: 100%;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #00ff88);
+            border-radius: 3px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-counter {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 36px 28px;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-number {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 255, 136, 0.1));
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            margin-bottom: 28px;
+            font-weight: 600;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(0, 212, 255, 0.08);
+            border-color: rgba(0, 212, 255, 0.3);
+            padding-left: 32px;
+        }
+
+        .option-btn:hover::before {
+            transform: scaleY(1);
+        }
+
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            background: rgba(0, 212, 255, 0.15);
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        /* 信息填写页面 */
+        .info-page {
+            text-align: center;
+        }
+
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 32px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .info-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .info-desc {
+            color: var(--text-dim);
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .info-form {
+            text-align: left;
+            margin-bottom: 28px;
+        }
+
+        /* API 配置页面 */
+        .api-config-page {
+            text-align: center;
+        }
+
+        .config-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 32px;
+            backdrop-filter: blur(10px);
+        }
+
+        .config-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .config-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .config-desc {
+            color: var(--text-dim);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(148, 163, 184, 0.5);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--dark);
+            background: linear-gradient(135deg, var(--primary), #00ff88);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            letter-spacing: 2px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 结果页面 */
+        .result-page {
+            width: 100%;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 8px 24px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 107, 53, 0.1));
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .novel-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 36px 32px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .novel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--gold), var(--secondary));
+        }
+
+        .novel-content {
+            font-size: 1.05rem;
+            line-height: 2;
+            color: var(--text);
+            text-align: justify;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .novel-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .word-count {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #00ff88);
+            color: var(--dark);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* 加载状态 */
+        .loading-page {
+            text-align: center;
+        }
+
+        .loader-container {
+            padding: 60px 0;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(0, 212, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 28px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .loading-subtext {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* 错误提示 */
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .error-title {
+            color: #ef4444;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .error-msg {
+            color: #fca5a5;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px;
+            }
+
+            .feature-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .question-card {
+                padding: 28px 20px;
+            }
+
+            .novel-card {
+                padding: 28px 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .config-card {
+                padding: 28px 20px;
+            }
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 212, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态背景 -->
+    <div class="bg-container">
+        <div class="bg-gradient"></div>
+        <div class="grid-overlay"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <div class="container">
+        <!-- 首页 -->
+        <div class="page home-page active" id="homePage">
+            <div class="logo-area">
+                <h1 class="main-title">KPL 星途物语</h1>
+                <p class="subtitle">AI 电竞小说生成器</p>
+            </div>
+
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <div class="feature-text">10道精选题目</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <div class="feature-text">AI 实时生成</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📖</div>
+                    <div class="feature-text">独家 KPL 小说</div>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="showInfoPage()">
+                开启你的星途 ✦
+            </button>
+        </div>
+
+        <!-- 信息填写页面 -->
+        <div class="page info-page" id="infoPage">
+            <div class="info-card">
+                <div class="info-icon">✍️</div>
+                <h2 class="info-title">创建你的角色</h2>
+                <p class="info-desc">告诉我们关于你的信息，让故事更贴近你</p>
+
+                <div class="info-form">
+                    <div class="input-group">
+                        <label class="input-label">🧑 你的昵称（主人公 A）</label>
+                        <input type="text" class="input-field" id="userName" 
+                               placeholder="输入你在故事中的名字" maxlength="20">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">⭐ 你喜欢的 KPL 选手姓名（主人公 B）</label>
+                        <input type="text" class="input-field" id="favoritePlayer" 
+                               placeholder="例如：一诺、小胖、清融..." maxlength="20">
+                    </div>
+                </div>
+
+                <button class="generate-btn" onclick="startQuiz()">
+                    🚀 开始答题
+                </button>
+            </div>
+        </div>
+
+        <!-- 答题页面 -->
+        <div class="page quiz-page" id="quizPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="question-counter" id="questionCounter">QUESTION 01 / 10</div>
+            
+            <div class="question-card" id="questionCard">
+                <span class="question-number" id="questionNumber">Q1</span>
+                <h2 class="question-title" id="questionTitle">加载中...</h2>
+                <div class="options-list" id="optionsList"></div>
+            </div>
+        </div>
+
+        <!-- 错误提示页面（隐藏，仅出错时显示） -->
+        <div class="page api-config-page" id="configPage">
+            <div class="config-card">
+                <div class="config-icon">😔</div>
+                <h2 class="config-title">生成失败</h2>
+                <p class="config-desc">小说生成遇到了问题，可以重试一次</p>
+
+                <button class="generate-btn" onclick="generateNovelDirectly()">
+                    🔄 重新生成
+                </button>
+
+                <div class="error-card" id="configError" style="display: none;">
+                    <div class="error-title">⚠️ 错误详情</div>
+                    <div class="error-msg" id="configErrorMsg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载页面 -->
+        <div class="page loading-page" id="loadingPage">
+            <div class="loader-container">
+                <div class="loader-ring"></div>
+                <div class="loading-text">AI 正在创作你的专属小说</div>
+                <div class="loading-subtext">
+                    <span class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="page result-page" id="resultPage">
+            <div class="result-header">
+                <div class="result-badge">🏆 专属定制</div>
+                <h2 class="result-title">你的星途故事</h2>
+            </div>
+
+            <div class="novel-card">
+                <div class="novel-content" id="novelContent">加载中...</div>
+                <div class="novel-meta">
+                    <span class="word-count" id="wordCount">字数统计中...</span>
+                    <span style="color: var(--text-dim); font-size: 0.85rem;">AI 生成 · KPL 星途物语</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-secondary" onclick="copyNovel()">📋 复制全文</button>
+                <button class="action-btn btn-primary" onclick="restartQuiz()">🔄 再来一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ 题目数据 ============
+        const questions = [
+            {
+                question: "如果让你选择在 KPL 赛场上的位置，你会首选哪个位置？",
+                options: [
+                    "对抗路 —— 一人守一路，单挑无敌的孤勇者",
+                    "打野 —— 带领节奏，全场游走的灵魂人物",
+                    "中路 —— 法师核心，团战输出的绝对 C 位",
+                    "发育路 —— 稳定输出，后期carry的关键先生",
+                    "游走辅助 —— 无私奉献，团队的大脑与指挥"
+                ]
+            },
+            {
+                question: "你更喜欢的比赛风格是？",
+                options: [
+                    "激进进攻型 —— 全员压上，打得对手喘不过气",
+                    "稳健运营型 —— 稳扎稳打，用运营碾压对手",
+                    "出奇制胜型 —— 套路满满，让对手措手不及",
+                    "绝境翻盘型 —— 越逆风越兴奋，极限翻盘才刺激",
+                    "完美团战型 —— 一波完美团灭，结束比赛"
+                ]
+            },
+            {
+                question: "你心目中的理想队友类型是？",
+                options: [
+                    "技术顶尖的大神选手，带飞全场",
+                    "心态超稳的老将，关键时刻从不掉链子",
+                    "战术渊博的指挥家，总能在对局找到破局点",
+                    "默默付出的辅助型队友，让人安心",
+                    "性格开朗的开心果，比赛再紧张也能调节气氛"
+                ]
+            },
+            {
+                question: "如果在比赛中陷入大逆风局，你会怎么做？",
+                options: [
+                    "主动站出来鼓励大家，稳住军心最重要",
+                    "冷静分析局势，寻找对方失误的机会",
+                    "提出冒险的开团方案，赌一波翻盘",
+                    "相信队友，做好自己的本分",
+                    "回顾之前的成功案例，找回赢的感觉"
+                ]
+            },
+            {
+                question: "你更倾向于哪种英雄池？",
+                options: [
+                    "战士/坦克 —— 能抗能打，团队的中流砥柱",
+                    "刺客 —— 秒人于无形，操作上限拉满",
+                    "法师 —— 远程轰炸，团战毁天灭地",
+                    "射手 —— 后期核心，输出爆炸",
+                    "辅助/功能 —— 团控增益，不可或缺"
+                ]
+            },
+            {
+                question: "你希望自己的电竞故事包含什么元素？",
+                options: [
+                    "热血逆袭 —— 从无名小卒到巅峰荣耀",
+                    "宿命对决 —— 与老对手的恩怨情仇",
+                    "团队羁绊 —— 队友之间生死与共的情谊",
+                    "天赋觉醒 —— 发现自己隐藏的天赋潜力",
+                    "传奇传承 —— 继承前辈意志，续写传奇篇章"
+                ]
+            },
+            {
+                question: "你理想中的主角性格是？",
+                options: [
+                    "外冷内热 —— 表面高冷内心温柔，反差萌拉满",
+                    "阳光开朗 —— 充满正能量，感染身边的每个人",
+                    "沉稳冷静 —— 临危不乱，团队的定海神针",
+                    "傲娇毒舌 —— 嘴硬心软，刀子嘴豆腐心",
+                    "神秘腹黑 —— 运筹帷幄，深不可测"
+                ]
+            },
+            {
+                question: "你希望在故事中加入什么感情线？",
+                options: [
+                    "纯友情向 —— 专注于兄弟情和团队羁绊",
+                    "朦胧暧昧 —— 似有若无的心动，点到为止",
+                    "双向奔赴 —— 互相成就，共同成长的爱情",
+                    "暗恋苦恋 —— 单方面的深情，虐心但美好",
+                    "不要感情线 —— 全身心投入电竞事业就好"
+                ]
+            },
+            {
+                question: "你最想看到的高潮剧情是？",
+                options: [
+                    "总决赛决胜局 —— 最后一个推掉水晶的瞬间",
+                    "绝境五杀 —— 以一敌五，逆天改命的奇迹时刻",
+                    "新老交替 —— 传奇老将谢幕，新星崛起的交接",
+                    "宿命之战 —— 多次交手后终于战胜心魔",
+                    "团队和解 —— 经历矛盾后重归于好，携手夺冠"
+                ]
+            },
+            {
+                question: "你希望的结局走向是？",
+                options: [
+                    "圆满夺冠 —— 所有的付出都得到了回报",
+                    "虽败犹荣 —— 输了比赛但赢得了尊重与成长",
+                    "新的开始 —— 结束也是开始，开启新征程",
+                    "传奇永恒 —— 成为被永远铭记的传说",
+                    "开放式结局 —— 留下想象空间，未来可期"
+                ]
+            }
+        ];
+
+        // ============ 状态管理 ============
+        let currentQuestion = 0;
+        let answers = [];
+        let userInfo = { name: '', player: '' };
+
+        // ============ 初始化 ============
+        function init() {
+            createParticles();
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (6 + Math.random() * 6) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ============ 页面切换 ============
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // ============ 答题逻辑 ============
+        function showInfoPage() {
+            showPage('infoPage');
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('userName').value.trim();
+            const playerInput = document.getElementById('favoritePlayer').value.trim();
+
+            if (!nameInput) {
+                document.getElementById('userName').focus();
+                alert('请填写你的昵称~');
+                return;
+            }
+            if (!playerInput) {
+                document.getElementById('favoritePlayer').focus();
+                alert('请填入你喜欢的 KPL 选手姓名~');
+                return;
+            }
+
+            userInfo.name = nameInput;
+            userInfo.player = playerInput;
+
+            currentQuestion = 0;
+            answers = [];
+            showPage('quizPage');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionCounter').textContent = 
+                `QUESTION ${String(currentQuestion + 1).padStart(2, '0')} / ${questions.length}`;
+            document.getElementById('questionNumber').textContent = `Q${currentQuestion + 1}`;
+            document.getElementById('questionTitle').textContent = q.question;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const optionsHtml = q.options.map((opt, i) => `
+                <button class="option-btn" onclick="selectOption(${i})">
+                    <span class="option-letter">${letters[i]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+            document.getElementById('optionsList').innerHTML = optionsHtml;
+        }
+
+        function selectOption(index) {
+            answers.push({
+                questionIndex: currentQuestion,
+                answerIndex: index,
+                answer: questions[currentQuestion].options[index]
+            });
+
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                document.getElementById('progressFill').style.width = '100%';
+                setTimeout(() => generateNovelDirectly(), 400);
+            } else {
+                renderQuestion();
+            }
+        }
+
+        // ============ AI API 调用（通过后端代理）============
+        async function generateNovelDirectly() {
+            hideError();
+            showPage('loadingPage');
+
+            // 构建用户画像
+            const userProfile = buildUserProfile();
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers: userProfile })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                const novel = data.novel;
+
+                if (!novel || novel.trim().length === 0) {
+                    throw new Error('AI 返回的内容为空');
+                }
+
+                showResult(novel.trim());
+            } catch (error) {
+                console.error('API Error:', error);
+                showPage('configPage');
+                showError(`生成失败：${error.message}`);
+            }
+        }
+
+        function buildUserProfile() {
+            const summaries = [
+                `主人公A（用户昵称）：${userInfo.name}`,
+                `主人公B（喜欢的KPL选手）：${userInfo.player}`,
+                `位置偏好：${answers[0]?.answer || ''}`,
+                `比赛风格：${answers[1]?.answer || ''}`,
+                `理想队友：${answers[2]?.answer || ''}`,
+                `逆风应对：${answers[3]?.answer || ''}`,
+                `英雄池倾向：${answers[4]?.answer || ''}`,
+                `故事元素偏好：${answers[5]?.answer || ''}`,
+                `主角性格：${answers[6]?.answer || ''}`,
+                `感情线偏好：${answers[7]?.answer || ''}`,
+                `高潮剧情期待：${answers[8]?.answer || ''}`,
+                `结局期望：${answers[9]?.answer || ''}`
+            ];
+            return summaries.join('\n');
+        }
+
+        // ============ 结果展示 ============
+        function showResult(novel) {
+            document.getElementById('novelContent').textContent = novel;
+            const count = novel.length;
+            document.getElementById('wordCount').textContent = `约 ${count} 字`;
+            showPage('resultPage');
+        }
+
+        function copyNovel() {
+            const novel = document.getElementById('novelContent').textContent;
+            navigator.clipboard.writeText(novel).then(() => {
+                const btn = event.target.closest('.action-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ 已复制';
+                setTimeout(() => btn.innerHTML = originalText, 2000);
+            }).catch(() => {
+                alert('复制失败，请手动选中复制');
+            });
+        }
+
+        function restartQuiz() {
+            hideError();
+            document.getElementById('userName').value = '';
+            document.getElementById('favoritePlayer').value = '';
+            showPage('infoPage');
+        }
+
+        // ============ 错误处理 ============
+        function showError(msg) {
+            document.getElementById('configError').style.display = 'block';
+            document.getElementById('configErrorMsg').textContent = msg;
+        }
+
+        function hideError() {
+            document.getElementById('configError').style.display = 'none';
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
